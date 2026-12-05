@@ -4,8 +4,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../../theme/colors';
 import { AppContext } from '../../context/AppContext';
 
+//exportamos la pantalla de ConfiguracionScreen, que permite al usuario ajustar configuraciones de la aplicación, como notificaciones, modo oscuro y opciones legales./
+
 export default function ConfiguracionScreen({ navigation }) {
   const { userName, userEmail, darkMode, setDarkMode, theme } = useContext(AppContext);
+
+// Renderizamos la pantalla de ConfiguracionScreen, que incluye información del usuario, opciones de notificación, modo oscuro y enlaces legales.
 
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
@@ -103,6 +107,8 @@ export default function ConfiguracionScreen({ navigation }) {
     </ScrollView>
   );
 }
+
+// Estilos para la pantalla de ConfiguracionScreen.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, backgroundColor: COLORS.background, padding: 24, paddingTop: 48, justifyContent: 'space-between' },

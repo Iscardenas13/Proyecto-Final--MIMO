@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { MimoAvatar, MimoRoomScene, PrimaryButton } from '../../components/MimoComponents';
 import { AppContext, CATALOG_ITEMS } from '../../context/AppContext';
 
+//exportamos la pantalla de TiendaScreen, que permite al usuario comprar accesorios y decoraciones para su mascota usando monedas ganadas al completar hábitos.
+
 export default function TiendaScreen() {
   const {
     coins,
@@ -14,6 +16,8 @@ export default function TiendaScreen() {
     theme,
   } = useContext(AppContext);
 
+  // Estado local para la pestaña seleccionada (Accesorios o Decoración) y el artículo activo seleccionado en la tienda.
+
   const [tab, setTab] = useState('Accesorios');
   const [selectedId, setSelectedId] = useState('acc_0');
 
@@ -21,6 +25,8 @@ export default function TiendaScreen() {
   const activeItem = catalog.find((i) => i.id === selectedId) || catalog[0];
   const currentAccessories = equippedAccessories || [];
   const currentDecors = equippedDecors || [];
+
+  // Función para manejar la compra de un artículo, mostrando alertas según el resultado de la compra (ya adquirido, fondos insuficientes o compra exitosa).
 
   const handleBuy = () => {
     const res = buyItem(activeItem);
@@ -34,6 +40,8 @@ export default function TiendaScreen() {
     }
     Alert.alert('¡Compra exitosa!', `Has adquirido "${activeItem.name}" y ya está equipado en el espacio de tu mascota.`);
   };
+
+  // Renderizamos la pantalla de TiendaScreen, que incluye el saldo de monedas, la vista previa dinámica del avatar o cuarto según la pestaña, una lista de artículos disponibles para comprar y un botón para realizar la compra.
 
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
@@ -77,6 +85,8 @@ export default function TiendaScreen() {
         ))}
       </View>
 
+        // Lista de artículos disponibles en la tienda según la categoría seleccionada, mostrando si ya están adquiridos o el precio para comprarlos.
+
       <View style={[styles.gridBox, { backgroundColor: theme.card, borderColor: theme.border }]}>
         {catalog.map((item) => {
           const isSelected = activeItem.id === item.id;
@@ -101,6 +111,8 @@ export default function TiendaScreen() {
         })}
       </View>
 
+        // Botón para comprar el artículo activo seleccionado, mostrando el precio o indicando que ya fue adquirido.
+
       <PrimaryButton
         title={purchasedItems.includes(activeItem.id) ? 'Ya adquirido ✓' : `Comprar ($${activeItem.price})`}
         onPress={handleBuy}
@@ -110,6 +122,8 @@ export default function TiendaScreen() {
     </ScrollView>
   );
 }
+
+    // Estilos para la pantalla de TiendaScreen.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: 24, paddingTop: 48 },

@@ -5,6 +5,8 @@ import { COLORS } from '../../theme/colors';
 import { PrimaryButton } from '../../components/MimoComponents';
 import { AppContext } from '../../context/AppContext';
 
+//exportamos la pantalla de TomarAguaScreen, que permite al usuario registrar su consumo de agua y establecer metas diarias de hidratación.
+
 export default function TomarAguaScreen({ navigation }) {
   const { waterGlasses, waterGoal, setWaterGoal, addWaterGlass, theme } = useContext(AppContext);
   const [selectedDays, setSelectedDays] = useState(['L', 'M', 'M2', 'J', 'V', 'S']);
@@ -24,6 +26,8 @@ export default function TomarAguaScreen({ navigation }) {
       prev.includes(key) ? prev.filter((d) => d !== key) : [...prev, key]
     );
   };
+
+// Renderizamos la pantalla de TomarAguaScreen, que incluye el progreso de vasos de agua, la meta diaria y la frecuencia de días seleccionados para el consumo de agua.
 
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
@@ -113,6 +117,8 @@ export default function TomarAguaScreen({ navigation }) {
     </ScrollView>
   );
 }
+
+// Estilos para la pantalla de TomarAguaScreen.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, backgroundColor: COLORS.background, padding: 22, paddingTop: 48 },

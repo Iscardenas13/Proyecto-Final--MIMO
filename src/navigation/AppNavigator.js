@@ -28,11 +28,18 @@ import TiendaScreen from '../screens/space/TiendaScreen';
 import EstadisticasScreen from '../screens/extra/EstadisticasScreen';
 import ConfiguracionScreen from '../screens/extra/ConfiguracionScreen';
 
+//exportamos el componente AppNavigator, que define la navegación de la aplicación utilizando un Stack Navigator y un Bottom Tab Navigator. Incluye pantallas de autenticación, onboarding, pantalla principal, check-in, espacio de la mascota y configuraciones.
+
+// El Stack Navigator contiene las pantallas de inicio, registro, recuperación de contraseña, bienvenida, selección de hábitos y la pantalla principal con pestañas. El Bottom Tab Navigator permite navegar entre las secciones principales de la aplicación: Inicio, Hábitos, Estadísticas y Configuración.
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
+// Componente MainTabs que define las pestañas principales de la aplicación, incluyendo Inicio, Hábitos, Estadísticas y Configuración. Cada pestaña tiene un icono y un título correspondiente.
+
 function MainTabs() {
   const { theme } = useContext(AppContext);
+
+// Renderizamos el Bottom Tab Navigator con las pestañas principales de la aplicación, aplicando estilos y colores según el tema actual.
 
   return (
     <Tab.Navigator
@@ -59,6 +66,8 @@ function MainTabs() {
     </Tab.Navigator>
   );
 }
+
+// Componente AppNavigator que define la navegación principal de la aplicación utilizando un Stack Navigator. Incluye pantallas de autenticación, onboarding, pantalla principal con pestañas, check-in, espacio de la mascota y configuraciones.
 
 export default function AppNavigator() {
   return (

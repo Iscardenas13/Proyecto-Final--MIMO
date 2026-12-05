@@ -4,6 +4,7 @@ import { COLORS } from '../../theme/colors';
 import { MimoAvatar } from '../../components/MimoComponents';
 import { AppContext } from '../../context/AppContext';
 
+//Exportamos las funciones de la pantalla principal del lobby, donde se muestra el avatar de la mascota, las acciones que el usuario puede realizar con ella, y el progreso de los hábitos diarios.
 export default function LobbyScreen({ navigation }) {
   const {
     userName,
@@ -15,6 +16,9 @@ export default function LobbyScreen({ navigation }) {
     claimDailyReward,
   } = useContext(AppContext);
   const [petMessage, setPetMessage] = useState('');
+
+  // Filtramos los hábitos activos y calculamos el progreso diario
+
 
   const activeHabits = habits.filter((h) => h.selected);
   const completedCount = activeHabits.filter((h) => h.completed).length;
@@ -40,6 +44,8 @@ export default function LobbyScreen({ navigation }) {
       `¡Completaste todos tus desafíos de hoy!\n\nRecibiste +50 monedas y +50 XP para ${petName}.`
     );
   };
+
+  // Renderizamos la pantalla del lobby con el avatar de la mascota, las acciones disponibles, el progreso de los hábitos y la opción de reclamar la recompensa diaria si todos los hábitos están completados.
 
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
@@ -97,6 +103,8 @@ export default function LobbyScreen({ navigation }) {
     </ScrollView>
   );
 }
+
+// Estilos para la pantalla del lobby.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, backgroundColor: COLORS.background, padding: 24, paddingTop: 50, alignItems: 'center' },

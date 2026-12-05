@@ -5,6 +5,8 @@ import { COLORS } from '../../theme/colors';
 import { PrimaryButton } from '../../components/MimoComponents';
 import { AppContext } from '../../context/AppContext';
 
+//exportamos la pantalla de HabitosInicialScreen, que permite al usuario seleccionar los hábitos que desea mejorar al iniciar la aplicación.
+
 export default function HabitosInicialScreen({ navigation }) {
   const { userName, habits, setHabits } = useContext(AppContext);
 
@@ -13,6 +15,8 @@ export default function HabitosInicialScreen({ navigation }) {
       prev.map((h) => (h.id === id ? { ...h, selected: !h.selected } : h))
     );
   };
+
+// Renderizamos la pantalla de HabitosInicialScreen, que incluye un saludo al usuario, una lista de hábitos para seleccionar y un botón para continuar al siguiente paso.
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -49,6 +53,8 @@ export default function HabitosInicialScreen({ navigation }) {
     </ScrollView>
   );
 }
+
+// Estilos para la pantalla de HabitosInicialScreen.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, backgroundColor: COLORS.background, justifyContent: 'center', padding: 26 },

@@ -5,6 +5,8 @@ import { COLORS } from '../../theme/colors';
 import { PrimaryButton } from '../../components/MimoComponents';
 import { AppContext } from '../../context/AppContext';
 
+//exportamos la pantalla de MisHabitosScreen, que muestra los hábitos del usuario y permite agregar nuevos hábitos personalizados.
+
 export default function MisHabitosScreen({ navigation }) {
   const { habits, toggleHabitComplete, addCustomHabit, waterGlasses, waterGoal, addWaterGlass, theme } = useContext(AppContext);
   const [selectedDay, setSelectedDay] = useState(20);
@@ -21,6 +23,8 @@ export default function MisHabitosScreen({ navigation }) {
     setNewSub('');
     setModalVisible(false);
   };
+
+// Renderizamos la pantalla de MisHabitosScreen, que incluye un calendario, una lista de hábitos y un modal para agregar nuevos hábitos personalizados.
 
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
@@ -141,6 +145,8 @@ export default function MisHabitosScreen({ navigation }) {
     </ScrollView>
   );
 }
+
+// Estilos para la pantalla de MisHabitosScreen.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: 20, paddingTop: 45 },

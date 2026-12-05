@@ -4,6 +4,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 import { AppContext } from '../context/AppContext';
 
+// Componente MimoInput que representa un campo de entrada de texto con estilo personalizado. Permite ingresar texto, mostrar un ícono de contraseña y manejar cambios en el valor del campo.
 export const MimoAvatar = ({ size = 140, overrideType = null, previewAccessories = undefined, transparentBg = false }) => {
   const context = useContext(AppContext);
   const currentPet = overrideType || context?.petType || 'Perrito';
@@ -12,6 +13,7 @@ export const MimoAvatar = ({ size = 140, overrideType = null, previewAccessories
       ? previewAccessories
       : context?.equippedAccessories || [];
 
+      // Función auxiliar para verificar si un artículo (accesorio) está presente en la lista de artículos activos. Devuelve true si el artículo está activo, de lo contrario, devuelve false.
   const has = (id) => activeList.includes(id);
   const isDog = currentPet === 'Perrito';
   const s = size / 140;
@@ -116,6 +118,7 @@ export const MimoAvatar = ({ size = 140, overrideType = null, previewAccessories
     </>
   );
 
+  // Renderizamos el avatar del Mimo o Perrito con sus accesorios según el tipo de mascota y los accesorios activos. Se ajusta el tamaño y la posición de los elementos según el tamaño especificado.
   return (
     <View
       style={[
@@ -194,6 +197,7 @@ export const MimoRoomScene = ({ previewDecors = undefined }) => {
   const activeDecors = previewDecors !== undefined ? previewDecors : equippedDecors || [];
   const hasDecor = (id) => activeDecors.includes(id);
 
+  // Renderizamos la escena de la habitación con elementos decorativos según los artículos activos. Se ajusta el estilo y la posición de los elementos según el tema y el modo oscuro.
   return (
     <View style={[styles.roomScene, { backgroundColor: darkMode ? '#241D33' : '#EFE6FA', borderColor: theme.border }]}>
       <View style={styles.wallArea}>
@@ -285,6 +289,8 @@ export const MimoRoomScene = ({ previewDecors = undefined }) => {
   );
 };
 
+// Botón primario reutilizable con estilo personalizado. Permite mostrar un título y un ícono opcional, y manejar la acción al presionar el botón.
+
 export const PrimaryButton = ({ title, onPress, style, icon }) => (
   <TouchableOpacity style={[styles.primaryBtn, style]} onPress={onPress} activeOpacity={0.8}>
     <Text style={styles.primaryBtnText}>{title}</Text>
@@ -292,9 +298,11 @@ export const PrimaryButton = ({ title, onPress, style, icon }) => (
   </TouchableOpacity>
 );
 
+// Componente de entrada de texto reutilizable con estilo personalizado. Permite ingresar texto, mostrar un ícono de contraseña y manejar cambios en el valor del campo.
 export const MimoInput = ({ label, placeholder, value, onChangeText, isPassword = false, rightIcon, keyboardType = 'default' }) => {
   const [hidden, setHidden] = useState(isPassword);
 
+  // Renderizamos el campo de entrada de texto con su etiqueta, ícono y funcionalidad de ocultar/mostrar contraseña si es necesario. Se ajusta el estilo según las propiedades proporcionadas.
   return (
     <View style={styles.inputWrapper}>
       {label && <Text style={styles.label}>{label}</Text>}
@@ -320,6 +328,8 @@ export const MimoInput = ({ label, placeholder, value, onChangeText, isPassword 
     </View>
   );
 };
+
+// Estilos para los componentes MimoAvatar, MimoRoomScene, PrimaryButton y MimoInput. Se definen estilos para la apariencia visual de los elementos, incluyendo colores, tamaños, posiciones y bordes.
 
 const styles = StyleSheet.create({
   avatarCircle: {

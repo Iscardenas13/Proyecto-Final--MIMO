@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { MimoAvatar, MimoRoomScene, MimoInput, PrimaryButton } from '../../components/MimoComponents';
 import { AppContext, CATALOG_ITEMS } from '../../context/AppContext';
 
+//exportamos la pantalla de PersonalizarScreen, que permite al usuario personalizar el nombre de su mascota y equipar accesorios o decoraciones compradas en la tienda.
+
 export default function PersonalizarScreen({ navigation }) {
   const {
     petName, setPetName,
@@ -13,6 +15,8 @@ export default function PersonalizarScreen({ navigation }) {
     theme,
   } = useContext(AppContext);
 
+  // Estado local para el nombre de la mascota y la pestaña seleccionada (Accesorios o Decoración)
+
   const [nameInput, setNameInput] = useState(petName);
   const [tab, setTab] = useState('Accesorios');
 
@@ -20,6 +24,8 @@ export default function PersonalizarScreen({ navigation }) {
   const ownedItems = CATALOG_ITEMS.filter(
     (item) => item.category === tab && purchasedItems.includes(item.id)
   );
+
+  // Función para alternar el equipamiento de un artículo (accesorio o decoración) según la pestaña activa
 
   const handleToggleItem = (item) => {
     if (tab === 'Accesorios') {
@@ -29,11 +35,15 @@ export default function PersonalizarScreen({ navigation }) {
     }
   };
 
+  // Función para guardar los cambios de nombre de la mascota y mostrar una alerta de confirmación
+
   const handleSave = () => {
     if (nameInput.trim()) setPetName(nameInput.trim());
     Alert.alert('Guardado', `Los cambios de ${nameInput} se han guardado.`);
     navigation.goBack();
   };
+
+  // Renderizamos la pantalla de PersonalizarScreen, que incluye el nombre editable de la mascota, la vista previa del avatar o cuarto según la pestaña, y una lista de artículos comprados para equipar.
 
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
@@ -70,6 +80,8 @@ export default function PersonalizarScreen({ navigation }) {
           </TouchableOpacity>
         ))}
       </View>
+
+        // Lista de artículos comprados en la categoría seleccionada, con opción de equipar o desequipar
 
       <View style={[styles.closetBox, { backgroundColor: theme.card, borderColor: theme.border }]}>
         {ownedItems.length === 0 ? (
@@ -110,6 +122,8 @@ export default function PersonalizarScreen({ navigation }) {
     </ScrollView>
   );
 }
+
+// Estilos para la pantalla de PersonalizarScreen.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: 24, paddingTop: 48 },

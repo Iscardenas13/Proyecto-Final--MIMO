@@ -1,8 +1,10 @@
 import React, { createContext, useState } from 'react';
 import { LIGHT_COLORS, DARK_COLORS } from '../theme/colors';
 
+// Contexto de la aplicación que proporciona estado global y funciones para manejar la información del usuario, mascota, monedas, experiencia, nivel, hábitos, recompensas diarias y elementos comprados/equipados. También maneja el modo oscuro y el tema de la aplicación.
 export const AppContext = createContext();
 
+// Definimos los elementos del catálogo de la tienda, incluyendo accesorios y decoraciones, con sus propiedades como id, categoría, nombre, precio e ícono. Estos elementos pueden ser comprados y equipados por el usuario para personalizar su mascota y entorno.
 export const CATALOG_ITEMS = [
   // Accesorios (slot define la zona para combinar Cabeza + Ojos + Cuello + Extras sin que se tapen)
   { id: 'acc_0', category: 'Accesorios', slot: 'ear', name: 'Moño Lila', price: 120, icon: 'ribbon-outline' },
@@ -26,6 +28,7 @@ export const CATALOG_ITEMS = [
   { id: 'dec_5', category: 'Decoracion', name: 'Cuadro Arte', price: 210, icon: 'image-outline' },
 ];
 
+// Componente proveedor del contexto de la aplicación que envuelve a los componentes hijos y proporciona el estado global y las funciones para manejar la información del usuario, mascota, monedas, experiencia, nivel, hábitos, recompensas diarias y elementos comprados/equipados. También maneja el modo oscuro y el tema de la aplicación.
 export const AppProvider = ({ children }) => {
   const [userName, setUserName] = useState('Pancracio');
   const [userEmail, setUserEmail] = useState('nombre.apellido@email.com');
@@ -46,6 +49,7 @@ export const AppProvider = ({ children }) => {
   const [waterGlasses, setWaterGlasses] = useState(3);
   const [waterGoal, setWaterGoal] = useState(6);
 
+  // Estado local para los hábitos diarios del usuario, incluyendo título, subtítulo, ícono, estado de completado y si es un hábito de agua. También se maneja el estado de check-ins realizados por el usuario.
   const [habits, setHabits] = useState([
     { id: '1', title: 'Tomar agua', subtitle: '3-7 vasos', icon: 'water-outline', completed: false, selected: true, isWater: true },
     { id: '2', title: 'Moverse', subtitle: '15-20 minutos', icon: 'walk-outline', completed: true, selected: true },
@@ -55,8 +59,10 @@ export const AppProvider = ({ children }) => {
     { id: '6', title: 'Descansar', subtitle: '15 minutos', icon: 'battery-charging-outline', completed: false, selected: false },
   ]);
 
+  // Estado local para los check-ins realizados por el usuario, que pueden ser utilizados para registrar hábitos o actividades diarias.
   const [checkIns, setCheckIns] = useState([]);
 
+  // Función para alternar el equipamiento de un accesorio, asegurando que solo un accesorio por zona (slot) esté equipado a la vez. Si el accesorio ya está equipado, se quita; si no, se equipa reemplazando cualquier accesorio existente en la misma zona.
   const toggleAccessory = (id) => {
     const targetItem = CATALOG_ITEMS.find((i) => i.id === id);
     setEquippedAccessories((prev) => {
@@ -72,12 +78,14 @@ export const AppProvider = ({ children }) => {
     });
   };
 
+  // Función para alternar el equipamiento de una decoración, agregando o eliminando la decoración del estado de decoraciones equipadas.
   const toggleDecor = (id) => {
     setEquippedDecors((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
+  // Función para manejar la compra de un artículo, verificando si el usuario ya lo posee o si tiene suficientes monedas. Si la compra es exitosa, se actualizan las monedas, los artículos comprados y se equipa automáticamente el artículo comprado.
   const buyItem = (item) => {
     if (purchasedItems.includes(item.id)) return { ok: false, reason: 'owned' };
     if (coins < item.price) return { ok: false, reason: 'funds' };
@@ -91,6 +99,7 @@ export const AppProvider = ({ children }) => {
     return { ok: true };
   };
 
+  // Función para alternar el estado de completado de un hábito, actualizando las monedas y experiencia del usuario según el hábito completado. Si el hábito es de agua, también se actualiza el conteo de vasos de agua consumidos.
  const toggleHabitComplete = (id) => {
     setHabits((prev) =>
       prev.map((h) => {
@@ -110,6 +119,7 @@ export const AppProvider = ({ children }) => {
     );
   };
 
+    // Función para agregar un vaso de agua, incrementando el conteo de vasos consumidos y otorgando monedas y experiencia al usuario. Si se alcanza la meta diaria de agua, se marca el hábito de agua como completado.
   const addWaterGlass = () => {
     setWaterGlasses((prevGlasses) => {
       const next = prevGlasses < waterGoal ? prevGlasses + 1 : waterGoal;
@@ -131,6 +141,7 @@ export const AppProvider = ({ children }) => {
     });
   };
 
+  // Función para agregar un hábito personalizado, creando un nuevo objeto de hábito con un id único basado en la fecha y hora actual. El nuevo hábito se agrega al estado de hábitos del usuario, permitiendo que el usuario tenga hábitos adicionales además de los predefinidos.
   const addCustomHabit = (title, subtitle) => {
     setHabits((prev) => [
       ...prev,
@@ -145,6 +156,7 @@ export const AppProvider = ({ children }) => {
     ]);
   };
 
+  // Función para reclamar la recompensa diaria, otorgando monedas y experiencia al usuario si no se ha reclamado aún. Si la experiencia acumulada alcanza un umbral, se incrementa el nivel del usuario y se ajusta la experiencia restante.
   const claimDailyReward = () => {
     if (dailyRewardClaimed) return;
     setDailyRewardClaimed(true);
@@ -159,6 +171,7 @@ export const AppProvider = ({ children }) => {
     });
   };
 
+  // Renderizamos el proveedor del contexto de la aplicación, pasando el estado global y las funciones como valor del contexto. Esto permite que los componentes hijos accedan a la información y funciones proporcionadas por el contexto.
   return (
     <AppContext.Provider
       value={{

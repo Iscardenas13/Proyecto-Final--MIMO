@@ -3,9 +3,13 @@ import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { AppContext } from '../../context/AppContext';
 
+//exportamos la pantalla de EstadisticasScreen, que muestra estadísticas sobre los hábitos del usuario, incluyendo un gráfico de barras, el estado de ánimo y logros.
+
 export default function EstadisticasScreen() {
   const { theme } = useContext(AppContext);
   const [period, setPeriod] = useState('Semanal');
+
+    // Datos de ejemplo para la gráfica de barras y el estado de ánimo del usuario.
 
   const bars = [
     { day: 'L', height: 110, color: '#F5B06B' },
@@ -17,6 +21,8 @@ export default function EstadisticasScreen() {
     { day: 'D', height: 75, color: '#FFEE58' },
   ];
 
+  // Datos de ejemplo para el estado de ánimo del usuario durante la semana.
+
   const moodCounts = [
     { emoji: '😐', count: 3 },
     { emoji: '😄', count: 5 },
@@ -25,6 +31,8 @@ export default function EstadisticasScreen() {
     { emoji: '🙂', count: 4 },
     { emoji: '😭', count: 0 },
   ];
+
+  // Renderizamos la pantalla de EstadisticasScreen, que incluye un título, botones para cambiar el período de visualización, un gráfico de barras, el estado de ánimo y logros del usuario
 
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
@@ -97,6 +105,8 @@ export default function EstadisticasScreen() {
     </ScrollView>
   );
 }
+
+// Estilos para la pantalla de EstadisticasScreen.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: 22, paddingTop: 48 },

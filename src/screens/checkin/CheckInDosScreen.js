@@ -4,11 +4,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { PrimaryButton } from '../../components/MimoComponents';
 import { AppContext } from '../../context/AppContext';
 
+//exportamos la pantalla de CheckInDosScreen, que permite al usuario realizar un ejercicio de respiración guiada durante 2 minutos para mejorar su estado de ánimo y bienestar.
+
 export default function CheckInDosScreen({ navigation }) {
   const { theme } = useContext(AppContext);
   const [seconds, setSeconds] = useState(120);
   const [running, setRunning] = useState(false);
   const [phase, setPhase] = useState('Listo');
+
+    // Renderizamos la pantalla de CheckInDosScreen, que incluye un temporizador de 2 minutos, instrucciones para inhalar y exhalar, y botones para iniciar, pausar y reiniciar el ejercicio de respiración. También se proporcionan enlaces a sugerencias y ayuda profesional.
 
   useEffect(() => {
     let timer = null;
@@ -24,17 +28,23 @@ export default function CheckInDosScreen({ navigation }) {
     return () => clearInterval(timer);
   }, [running, seconds]);
 
+  // Función para reiniciar el temporizador y el estado del ejercicio de respiración.
+
   const handleReset = () => {
     setRunning(false);
     setSeconds(120);
     setPhase('Listo');
   };
 
+  // Función para formatear el tiempo en minutos y segundos para mostrarlo en el temporizador.
+
   const formatTime = (sec) => {
     const m = Math.floor(sec / 60).toString().padStart(2, '0');
     const s = (sec % 60).toString().padStart(2, '0');
     return `${m}:${s}`;
   };
+
+  // Renderizamos la pantalla de CheckInDosScreen, que incluye un temporizador de 2 minutos, instrucciones para inhalar y exhalar, y botones para iniciar, pausar y reiniciar el ejercicio de respiración. También se proporcionan enlaces a sugerencias y ayuda profesional. 
 
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
@@ -102,6 +112,8 @@ export default function CheckInDosScreen({ navigation }) {
     </ScrollView>
   );
 }
+
+    // Estilos para la pantalla de CheckInDosScreen, que incluyen contenedores, tarjetas, botones y campos de texto.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: 22, paddingTop: 48 },

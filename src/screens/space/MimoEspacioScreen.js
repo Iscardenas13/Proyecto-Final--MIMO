@@ -4,9 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { MimoRoomScene, PrimaryButton } from '../../components/MimoComponents';
 import { AppContext } from '../../context/AppContext';
 
+//exportamos la pantalla de MimoEspacioScreen, que muestra el espacio del usuario con su mascota, el nivel y la experiencia, y permite personalizar la mascota o ir a la tienda.
+
 export default function MimoEspacioScreen({ navigation }) {
   const { petName, level, xp, theme } = useContext(AppContext);
 
+// Renderizamos la pantalla del espacio de la mascota, mostrando el nombre, nivel, experiencia, el escenario en vivo y botones para personalizar o ir a la tienda.
+  
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
       <Text style={[styles.title, { color: theme.primary }]}>Espacio de {petName}</Text>
@@ -42,6 +46,8 @@ export default function MimoEspacioScreen({ navigation }) {
     </ScrollView>
   );
 }
+
+// Estilos para la pantalla del espacio de la mascota.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: 24, paddingTop: 48 },

@@ -5,6 +5,8 @@ import { COLORS } from '../../theme/colors';
 import { PrimaryButton } from '../../components/MimoComponents';
 import { AppContext } from '../../context/AppContext';
 
+// exportamos la pantalla de CheckInScreen, que permite al usuario registrar su estado de ánimo, nivel de energía, etiquetas y notas diarias.
+
 export default function CheckInScreen({ navigation }) {
   const { setCheckIns, setCoins, setXp, theme } = useContext(AppContext);
   const [mood, setMood] = useState(4);
@@ -12,8 +14,12 @@ export default function CheckInScreen({ navigation }) {
   const [selectedTags, setSelectedTags] = useState(['Calmado']);
   const [notes, setNotes] = useState('');
 
+    // Renderizamos la pantalla de CheckInScreen, que incluye opciones para seleccionar el estado de ánimo, nivel de energía, etiquetas y un campo de texto para notas adicionales. Al guardar, se actualizan las estadísticas del usuario y se navega a la siguiente pantalla.
+
   const moods = ['😡', '😭', '☹️', '😐', '🙂', '😄'];
   const tags = ['Cansado', 'Agotado', 'Calmado', 'Feliz', 'Triste', 'Hambriento'];
+
+    // Función para alternar la selección de etiquetas, agregando o eliminando la etiqueta del estado seleccionado.
 
   const toggleTag = (tag) => {
     setSelectedTags((prev) =>
@@ -21,12 +27,16 @@ export default function CheckInScreen({ navigation }) {
     );
   };
 
+  // Función para guardar el check-in, actualizando las estadísticas del usuario y navegando a la siguiente pantalla.
+
   const handleSave = () => {
     setCheckIns((prev) => [...prev, { date: new Date().toISOString(), mood, energy, selectedTags, notes }]);
     setCoins((c) => c + 20);
     setXp((x) => x + 15);
     navigation.navigate('CheckInDos', { energy });
   };
+
+  // Renderizamos la pantalla de CheckInScreen, que incluye opciones para seleccionar el estado de ánimo, nivel de energía, etiquetas y un campo de texto para notas adicionales. Al guardar, se actualizan las estadísticas del usuario y se navega a la siguiente pantalla.
 
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
@@ -103,6 +113,8 @@ export default function CheckInScreen({ navigation }) {
     </ScrollView>
   );
 }
+
+// Estilos para la pantalla de CheckInScreen, incluyendo contenedores, tarjetas, botones y campos de texto.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, backgroundColor: COLORS.background, padding: 22, paddingTop: 48 },

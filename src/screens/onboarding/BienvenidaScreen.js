@@ -5,8 +5,12 @@ import { COLORS } from '../../theme/colors';
 import { MimoAvatar, MimoInput, PrimaryButton } from '../../components/MimoComponents';
 import { AppContext } from '../../context/AppContext';
 
+//exportamos la pantalla de BienvenidaScreen, que permite al usuario elegir a su compañero (mascota) y asignarle un nombre.
+
 export default function BienvenidaScreen({ navigation }) {
   const { petType, setPetType, petName, setPetName } = useContext(AppContext);
+
+    // Renderizamos la pantalla de BienvenidaScreen, que incluye el logo de la app, un avatar de la mascota, opciones para elegir el tipo de mascota, un campo de texto para asignar un nombre y un botón para continuar al siguiente paso.
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -45,6 +49,8 @@ export default function BienvenidaScreen({ navigation }) {
         </View>
       </View>
 
+    // Campo de texto para asignar un nombre a la mascota, con un icono de lápiz a la derecha.
+
       <MimoInput
         label="Como se llama?"
         placeholder="Mimo"
@@ -64,6 +70,8 @@ export default function BienvenidaScreen({ navigation }) {
     </ScrollView>
   );
 }
+
+// Estilos para la pantalla de BienvenidaScreen.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, backgroundColor: COLORS.background, padding: 26, justifyContent: 'space-between' },
