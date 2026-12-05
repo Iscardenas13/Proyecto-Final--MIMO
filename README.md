@@ -38,7 +38,7 @@ npx expo start -c
 
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-**## Funcionalidades principales**
+**Funcionalidades principales**
 
 * **Gestión de hábitos diarios:** Seguimiento de metas personalizadas (hidratación, ejercicio, respiración, descanso y estudio) con sistema de recompensas.
 * **Check-In emocional:** Registro rápido del estado de ánimo diario.
@@ -46,7 +46,7 @@ npx expo start -c
 * **Sistema de economía y niveles:** Obtención de monedas y puntos de experiencia (XP) al completar desafíos.
 * **Configuración:** Soporte para Modo Oscuro, gestión de perfil y cierre de sesión.
 
-**## Tecnologías utilizadas**
+**Tecnologías utilizadas**
 
 * **React Native** & **Expo**
 * **React Navigation** (Stack & Bottom Tabs)
