@@ -31,10 +31,14 @@ Antes de ejecutar el proyecto, asegúrate de tener instalado en tu computadora:
 En celular físico: Abre la app Expo Go y escanea el código QR que aparece en la terminal (asegúrate de que el teléfono y la computadora estén conectados a la misma red Wi-Fi).
 En navegador web (vista previa): Presiona la tecla w en la terminal.
 
-Solución rápida a problemas comunes:
+**Solución rápida a problemas comunes:**
 
 Limpiar caché si hay algún error visual tras instalar paquetes:
 npx expo start -c
+
+El código QR no carga en el teléfono (bloqueo de red o firewall):
+Ejecuta el servidor en modo túnel con el siguiente comando:
+npx expo start --tunnel
 
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
