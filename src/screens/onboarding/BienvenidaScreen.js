@@ -10,7 +10,7 @@ import { AppContext } from '../../context/AppContext';
 export default function BienvenidaScreen({ navigation }) {
   const { petType, setPetType, petName, setPetName } = useContext(AppContext);
 
-    // Renderizamos la pantalla de BienvenidaScreen, que incluye el logo de la app, un avatar de la mascota, opciones para elegir el tipo de mascota, un campo de texto para asignar un nombre y un botón para continuar al siguiente paso.
+  // Renderizamos la pantalla de BienvenidaScreen, que incluye el logo de la app, un avatar de la mascota, opciones para elegir el tipo de mascota, un campo de texto para asignar un nombre y un botón para continuar al siguiente paso.
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -49,7 +49,7 @@ export default function BienvenidaScreen({ navigation }) {
         </View>
       </View>
 
-    // Campo de texto para asignar un nombre a la mascota, con un icono de lápiz a la derecha.
+      {/* Campo de texto para asignar un nombre a la mascota, con un icono de lápiz a la derecha. */}
 
       <MimoInput
         label="Como se llama?"

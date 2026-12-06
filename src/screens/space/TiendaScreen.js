@@ -85,7 +85,7 @@ export default function TiendaScreen() {
         ))}
       </View>
 
-        // Lista de artículos disponibles en la tienda según la categoría seleccionada, mostrando si ya están adquiridos o el precio para comprarlos.
+      {/* Lista de artículos disponibles en la tienda según la categoría seleccionada, mostrando si ya están adquiridos o el precio para comprarlos. */}
 
       <View style={[styles.gridBox, { backgroundColor: theme.card, borderColor: theme.border }]}>
         {catalog.map((item) => {
@@ -111,7 +111,7 @@ export default function TiendaScreen() {
         })}
       </View>
 
-        // Botón para comprar el artículo activo seleccionado, mostrando el precio o indicando que ya fue adquirido.
+      {/* Botón para comprar el artículo activo seleccionado, mostrando el precio o indicando que ya fue adquirido. */}
 
       <PrimaryButton
         title={purchasedItems.includes(activeItem.id) ? 'Ya adquirido ✓' : `Comprar ($${activeItem.price})`}
@@ -123,7 +123,7 @@ export default function TiendaScreen() {
   );
 }
 
-    // Estilos para la pantalla de TiendaScreen.
+// Estilos para la pantalla de TiendaScreen.
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: 24, paddingTop: 48 },

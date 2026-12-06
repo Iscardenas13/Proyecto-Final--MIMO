@@ -81,7 +81,7 @@ export default function PersonalizarScreen({ navigation }) {
         ))}
       </View>
 
-        // Lista de artículos comprados en la categoría seleccionada, con opción de equipar o desequipar
+      {/* Lista de artículos comprados en la categoría seleccionada, con opción de equipar o desequipar */}
 
       <View style={[styles.closetBox, { backgroundColor: theme.card, borderColor: theme.border }]}>
         {ownedItems.length === 0 ? (
