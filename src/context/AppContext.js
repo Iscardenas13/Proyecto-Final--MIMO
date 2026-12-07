@@ -1,201 +1,447 @@
-import React, { createContext, useState } from 'react';
+import React, { createContext, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LIGHT_COLORS, DARK_COLORS } from '../theme/colors';
+import { DEFAULT_HABITS } from '../data/defaultHabits';
+import { CATEGORY_ACCESSORIES, findItem } from '../data/catalog';
+import { todayKey, startOfWeek, dateKey } from '../utils/dates';
+import {
+  XP_PER_LEVEL,
+  HABIT_COINS,
+  HABIT_XP,
+  WATER_GLASS_COINS,
+  CHECKIN_COINS,
+  CHECKIN_XP,
+  PET_INTERACTION_XP,
+  MAX_REWARDED_PET_INTERACTIONS,
+  DAILY_REWARD_COINS,
+  DAILY_REWARD_XP,
+} from '../constants/rewards';
 
-// Contexto de la aplicación que proporciona estado global y funciones para manejar la información del usuario, mascota, monedas, experiencia, nivel, hábitos, recompensas diarias y elementos comprados/equipados. También maneja el modo oscuro y el tema de la aplicación.
 export const AppContext = createContext();
 
-// Definimos los elementos del catálogo de la tienda, incluyendo accesorios y decoraciones, con sus propiedades como id, categoría, nombre, precio e ícono. Estos elementos pueden ser comprados y equipados por el usuario para personalizar su mascota y entorno.
-export const CATALOG_ITEMS = [
-  // Accesorios (slot define la zona para combinar Cabeza + Ojos + Cuello + Extras sin que se tapen)
-  { id: 'acc_0', category: 'Accesorios', slot: 'ear', name: 'Moño Lila', price: 120, icon: 'ribbon-outline' },
-  { id: 'acc_1', category: 'Accesorios', slot: 'eyes', name: 'Lentes Cool', price: 150, icon: 'glasses-outline' },
-  { id: 'acc_6', category: 'Accesorios', slot: 'eyes', name: 'Lentes Corazón', price: 170, icon: 'heart-circle-outline' },
-  { id: 'acc_7', category: 'Accesorios', slot: 'head', name: 'Gorra Sport', price: 160, icon: 'baseball-outline' },
-  { id: 'acc_9', category: 'Accesorios', slot: 'head', name: 'Sombrero', price: 220, icon: 'happy-outline' },
-  { id: 'acc_4', category: 'Accesorios', slot: 'head', name: 'Corona Real', price: 250, icon: 'trophy-outline' },
-  { id: 'acc_10', category: 'Accesorios', slot: 'head', name: 'Audífonos', price: 240, icon: 'headset-outline' },
-  { id: 'acc_3', category: 'Accesorios', slot: 'neck', name: 'Collar Corazón', price: 180, icon: 'heart-outline' },
-  { id: 'acc_8', category: 'Accesorios', slot: 'neck', name: 'Corbata', price: 190, icon: 'shirt-outline' },
-  { id: 'acc_2', category: 'Accesorios', slot: 'extra', name: 'Estrella', price: 200, icon: 'star-outline' },
-  { id: 'acc_5', category: 'Accesorios', slot: 'extra', name: 'Brillos', price: 300, icon: 'sparkles-outline' },
+const STORAGE_KEY = '@mimo_state_v1';
 
-  // Decoración
-  { id: 'dec_0', category: 'Decoracion', name: 'Maceta Flor', price: 100, icon: 'flower-outline' },
-  { id: 'dec_1', category: 'Decoracion', name: 'Camita Suave', price: 220, icon: 'bed-outline' },
-  { id: 'dec_2', category: 'Decoracion', name: 'Lámpara Luna', price: 190, icon: 'moon-outline' },
-  { id: 'dec_3', category: 'Decoracion', name: 'Planta Zen', price: 140, icon: 'leaf-outline' },
-  { id: 'dec_4', category: 'Decoracion', name: 'Cojín Nube', price: 160, icon: 'cloud-outline' },
-  { id: 'dec_5', category: 'Decoracion', name: 'Cuadro Arte', price: 210, icon: 'image-outline' },
-];
+// ---------------------------------------------------------------------------
+// Estado inicial y funciones puras (no dependen de React)
+// ---------------------------------------------------------------------------
 
-// Componente proveedor del contexto de la aplicación que envuelve a los componentes hijos y proporciona el estado global y las funciones para manejar la información del usuario, mascota, monedas, experiencia, nivel, hábitos, recompensas diarias y elementos comprados/equipados. También maneja el modo oscuro y el tema de la aplicación.
+const createDailyState = () => ({
+  date: todayKey(),
+  waterGlasses: 0,
+  waterRewardedUpTo: 0, // vasos del día por los que ya se dieron monedas
+  dailyRewardClaimed: false,
+  petInteractions: 0,
+});
+
+const createInitialState = () => ({
+  account: null, // { name, email, password } - cuenta local de este dispositivo
+  onboardingDone: false,
+  userName: '',
+  userEmail: '',
+  petType: 'Perrito',
+  petName: 'Mimo',
+  coins: 1000,
+  xp: 0,
+  level: 1,
+  darkMode: false,
+  purchasedItems: ['acc_0', 'dec_0'],
+  equippedAccessories: ['acc_0'],
+  equippedDecors: ['dec_0'],
+  waterGoal: 6,
+  habits: DEFAULT_HABITS,
+  checkIns: [],
+  history: {}, // { 'AAAA-MM-DD': { completed, total } }
+  freeDays: [], // fechas en que se usó el día libre
+  settings: {
+    habitReminders: true,
+    summaryEnabled: true,
+    summaryHour: 21,
+    waterDays: ['L', 'M', 'M2', 'J', 'V', 'S'], // días en que aplica la meta de agua
+  },
+  daily: createDailyState(),
+});
+
+// Si cambió el día, reinicia lo que es diario (hábitos, agua, recompensa) y conserva el historial.
+const applyDailyReset = (state) => {
+  if (state.daily.date === todayKey()) return state;
+  return {
+    ...state,
+    habits: state.habits.map((h) => ({ ...h, completed: false, rewarded: false })),
+    daily: createDailyState(),
+  };
+};
+
+// Suma monedas/XP y sube de nivel cuando el XP llega a XP_PER_LEVEL.
+const grant = (state, coins = 0, xpAmount = 0) => {
+  let xp = state.xp + xpAmount;
+  let level = state.level;
+  while (xp >= XP_PER_LEVEL) {
+    xp -= XP_PER_LEVEL;
+    level += 1;
+  }
+  return { coins: state.coins + coins, xp, level };
+};
+
+// Marca el hábito de agua como cumplido (solo la primera vez en el día da recompensa).
+const completeWaterHabit = (state) => {
+  const water = state.habits.find((h) => h.isWater);
+  if (!water || water.completed) return state;
+  const reward = water.rewarded ? {} : grant(state, HABIT_COINS, HABIT_XP);
+  return {
+    ...state,
+    ...reward,
+    habits: state.habits.map((h) => (h.isWater ? { ...h, completed: true, rewarded: true } : h)),
+  };
+};
+
+// Equipa un accesorio reemplazando solo el que ocupa la misma zona (slot).
+const equipAccessory = (equipped, id) => {
+  if (equipped.includes(id)) return equipped.filter((item) => item !== id);
+  const target = findItem(id);
+  const kept = equipped.filter((existingId) => {
+    const existing = findItem(existingId);
+    return !target?.slot || existing?.slot !== target.slot;
+  });
+  return [...kept, id];
+};
+
+const isValidSavedState = (saved) => saved && typeof saved === 'object' && Array.isArray(saved.habits);
+
+// ---------------------------------------------------------------------------
+// Proveedor
+// ---------------------------------------------------------------------------
+
 export const AppProvider = ({ children }) => {
-  const [userName, setUserName] = useState('Pancracio');
-  const [userEmail, setUserEmail] = useState('nombre.apellido@email.com');
-  const [petType, setPetType] = useState('Perrito');
-  const [petName, setPetName] = useState('Mimo');
-  const [coins, setCoins] = useState(1000);
-  const [xp, setXp] = useState(40);
-  const [level, setLevel] = useState(1);
-  const [dailyRewardClaimed, setDailyRewardClaimed] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [state, setState] = useState(createInitialState);
+  const [hydrated, setHydrated] = useState(false);
 
-  const [purchasedItems, setPurchasedItems] = useState(['acc_0', 'dec_0']);
-  const [equippedAccessories, setEquippedAccessories] = useState(['acc_0']);
-  const [equippedDecors, setEquippedDecors] = useState(['dec_0']);
+  // Actualiza el estado con un objeto parcial o con una función (prev) => parcial.
+  const patch = (change) =>
+    setState((prev) => ({ ...prev, ...(typeof change === 'function' ? change(prev) : change) }));
 
-  const theme = darkMode ? DARK_COLORS : LIGHT_COLORS;
+  // Carga lo guardado en el dispositivo al abrir la app.
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((raw) => {
+        if (!active || !raw) return;
+        const saved = JSON.parse(raw);
+        if (!isValidSavedState(saved)) return;
+        const base = createInitialState();
+        setState(
+          applyDailyReset({
+            ...base,
+            ...saved,
+            settings: { ...base.settings, ...saved.settings },
+            daily: { ...base.daily, ...saved.daily },
+          })
+        );
+      })
+      .catch(() => {})
+      .finally(() => active && setHydrated(true));
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const [waterGlasses, setWaterGlasses] = useState(3);
-  const [waterGoal, setWaterGoal] = useState(6);
+  // Guarda cada cambio.
+  useEffect(() => {
+    if (!hydrated) return;
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
+  }, [state, hydrated]);
 
-  // Estado local para los hábitos diarios del usuario, incluyendo título, subtítulo, ícono, estado de completado y si es un hábito de agua. También se maneja el estado de check-ins realizados por el usuario.
-  const [habits, setHabits] = useState([
-    { id: '1', title: 'Tomar agua', subtitle: '3-7 vasos', icon: 'water-outline', completed: false, selected: true, isWater: true },
-    { id: '2', title: 'Moverse', subtitle: '15-20 minutos', icon: 'walk-outline', completed: true, selected: true },
-    { id: '3', title: 'Respirar', subtitle: '1-2 minutos', icon: 'leaf-outline', completed: true, selected: true },
-    { id: '4', title: 'Dormir mejor', subtitle: '7-8 horas', icon: 'moon-outline', completed: false, selected: false },
-    { id: '5', title: 'Estudiar', subtitle: '30 minutos', icon: 'book-outline', completed: false, selected: true },
-    { id: '6', title: 'Descansar', subtitle: '15 minutos', icon: 'battery-charging-outline', completed: false, selected: false },
-  ]);
-
-  // Estado local para los check-ins realizados por el usuario, que pueden ser utilizados para registrar hábitos o actividades diarias.
-  const [checkIns, setCheckIns] = useState([]);
-
-  // Función para alternar el equipamiento de un accesorio, asegurando que solo un accesorio por zona (slot) esté equipado a la vez. Si el accesorio ya está equipado, se quita; si no, se equipa reemplazando cualquier accesorio existente en la misma zona.
-  const toggleAccessory = (id) => {
-    const targetItem = CATALOG_ITEMS.find((i) => i.id === id);
-    setEquippedAccessories((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter((item) => item !== id);
-      }
-      // Si ocupa la misma zona (ej. dos sombreros o dos lentes), reemplaza solo el de esa zona
-      const filtered = prev.filter((existingId) => {
-        const existingItem = CATALOG_ITEMS.find((i) => i.id === existingId);
-        return !targetItem?.slot || existingItem?.slot !== targetItem.slot;
-      });
-      return [...filtered, id];
+  // Si la app queda abierta y cambia el día, reinicia lo diario.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (status) => {
+      if (status === 'active') setState((prev) => applyDailyReset(prev));
     });
-  };
+    return () => subscription.remove();
+  }, []);
 
-  // Función para alternar el equipamiento de una decoración, agregando o eliminando la decoración del estado de decoraciones equipadas.
-  const toggleDecor = (id) => {
-    setEquippedDecors((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
+  // Registra en el historial cuántos hábitos se completaron hoy (alimenta calendario, estadísticas y racha).
+  useEffect(() => {
+    if (!hydrated) return;
+    setState((prev) => {
+      const active = prev.habits.filter((h) => h.selected);
+      const entry = { completed: active.filter((h) => h.completed).length, total: active.length };
+      const current = prev.history[prev.daily.date];
+      if (current && current.completed === entry.completed && current.total === entry.total) return prev;
+      return { ...prev, history: { ...prev.history, [prev.daily.date]: entry } };
+    });
+  }, [state.habits, state.daily.date, hydrated]);
 
-  // Función para manejar la compra de un artículo, verificando si el usuario ya lo posee o si tiene suficientes monedas. Si la compra es exitosa, se actualizan las monedas, los artículos comprados y se equipa automáticamente el artículo comprado.
-  const buyItem = (item) => {
-    if (purchasedItems.includes(item.id)) return { ok: false, reason: 'owned' };
-    if (coins < item.price) return { ok: false, reason: 'funds' };
-    setCoins((c) => c - item.price);
-    setPurchasedItems((prev) => [...prev, item.id]);
-    if (item.category === 'Accesorios') {
-      toggleAccessory(item.id);
-    } else {
-      setEquippedDecors((prev) => (prev.includes(item.id) ? prev : [...prev, item.id]));
-    }
+  const theme = state.darkMode ? DARK_COLORS : LIGHT_COLORS;
+
+  // ----- Cuenta y sesión (cuenta local guardada en el dispositivo) -----
+
+  const registerAccount = ({ name, email, password }) => {
+    if (state.account) return { ok: false, reason: 'exists' };
+    setState({
+      ...createInitialState(),
+      darkMode: state.darkMode,
+      account: { name, email: email.toLowerCase(), password },
+      userName: name,
+      userEmail: email,
+    });
     return { ok: true };
   };
 
-  // Función para alternar el estado de completado de un hábito, actualizando las monedas y experiencia del usuario según el hábito completado. Si el hábito es de agua, también se actualiza el conteo de vasos de agua consumidos.
- const toggleHabitComplete = (id) => {
-    setHabits((prev) =>
-      prev.map((h) => {
-        if (h.id === id) {
-          const nextState = !h.completed;
-          if (h.isWater) {
-            setWaterGlasses(nextState ? waterGoal : 0);
-          }
-          if (nextState) {
-            setCoins((c) => c + 15);
-            setXp((x) => x + 20);
-          }
-          return { ...h, completed: nextState };
-        }
-        return h;
-      })
-    );
+  const login = (email, password) => {
+    const { account } = state;
+    if (!account) return { ok: false, reason: 'noAccount' };
+    if (account.email !== email.trim().toLowerCase() || account.password !== password) {
+      return { ok: false, reason: 'invalid' };
+    }
+    return { ok: true, onboardingDone: state.onboardingDone };
   };
 
-    // Función para agregar un vaso de agua, incrementando el conteo de vasos consumidos y otorgando monedas y experiencia al usuario. Si se alcanza la meta diaria de agua, se marca el hábito de agua como completado.
-  const addWaterGlass = () => {
-    setWaterGlasses((prevGlasses) => {
-      const next = prevGlasses < waterGoal ? prevGlasses + 1 : waterGoal;
-      if (prevGlasses < waterGoal) {
-        setCoins((c) => c + 10);
-      }
-      if (next >= waterGoal) {
-        setHabits((prev) =>
-          prev.map((h) => {
-            if (h.isWater && !h.completed) {
-              setXp((x) => x + 20);
-              return { ...h, completed: true };
-            }
-            return h;
-          })
-        );
-      }
-      return next;
-    });
+  // Recuperación simulada: genera un código de 6 dígitos que la pantalla muestra (no hay servidor de correo).
+  const requestRecovery = (email) => {
+    if (!state.account || state.account.email !== email.trim().toLowerCase()) return { ok: false };
+    return { ok: true, code: String(Math.floor(100000 + Math.random() * 900000)) };
   };
 
-  // Función para agregar un hábito personalizado, creando un nuevo objeto de hábito con un id único basado en la fecha y hora actual. El nuevo hábito se agrega al estado de hábitos del usuario, permitiendo que el usuario tenga hábitos adicionales además de los predefinidos.
-  const addCustomHabit = (title, subtitle) => {
-    setHabits((prev) => [
-      ...prev,
+  const resetPassword = (newPassword) => {
+    if (!state.account) return;
+    patch({ account: { ...state.account, password: newPassword } });
+  };
+
+  const completeOnboarding = () => patch({ onboardingDone: true });
+
+  // Borra la cuenta y todo el progreso del dispositivo.
+  const resetAll = () => {
+    AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
+    setState(createInitialState());
+  };
+
+  // Datos del usuario en formato JSON (sin contraseña).
+  const exportData = () =>
+    JSON.stringify(
       {
-        id: Date.now().toString(),
-        title,
-        subtitle: subtitle || 'Meta diaria',
-        icon: 'star-outline',
-        completed: false,
-        selected: true,
+        perfil: { nombre: state.userName, correo: state.userEmail, mascota: state.petName, tipo: state.petType },
+        progreso: { nivel: state.level, xp: state.xp, monedas: state.coins },
+        habitos: state.habits,
+        historial: state.history,
+        checkIns: state.checkIns,
+        diasLibres: state.freeDays,
+        compras: state.purchasedItems,
       },
-    ]);
-  };
+      null,
+      2
+    );
 
-  // Función para reclamar la recompensa diaria, otorgando monedas y experiencia al usuario si no se ha reclamado aún. Si la experiencia acumulada alcanza un umbral, se incrementa el nivel del usuario y se ajusta la experiencia restante.
-  const claimDailyReward = () => {
-    if (dailyRewardClaimed) return;
-    setDailyRewardClaimed(true);
-    setCoins((c) => c + 50);
-    setXp((prevXp) => {
-      const nextXp = prevXp + 50;
-      if (nextXp >= 100) {
-        setLevel((l) => l + 1);
-        return nextXp - 100;
-      }
-      return nextXp;
+  // ----- Perfil, tema y ajustes -----
+
+  const setPetType = (petType) => patch({ petType });
+  const setPetName = (petName) => patch({ petName });
+  const setDarkMode = (darkMode) => patch({ darkMode });
+  const updateSettings = (change) => patch((prev) => ({ settings: { ...prev.settings, ...change } }));
+
+  // ----- Hábitos -----
+
+  const toggleHabitSelected = (id) =>
+    patch((prev) => ({ habits: prev.habits.map((h) => (h.id === id ? { ...h, selected: !h.selected } : h)) }));
+
+  const addCustomHabit = (title, subtitle) =>
+    patch((prev) => ({
+      habits: [
+        ...prev.habits,
+        {
+          id: Date.now().toString(),
+          title,
+          subtitle: subtitle || 'Meta diaria',
+          icon: 'star-outline',
+          completed: false,
+          rewarded: false,
+          selected: true,
+        },
+      ],
+    }));
+
+  // La recompensa se da solo la primera vez que se completa el hábito en el día.
+  const toggleHabitComplete = (id) =>
+    setState((prev) => {
+      const habit = prev.habits.find((h) => h.id === id);
+      if (!habit) return prev;
+      const nextCompleted = !habit.completed;
+      const reward = nextCompleted && !habit.rewarded ? grant(prev, HABIT_COINS, HABIT_XP) : {};
+      const daily = habit.isWater
+        ? { ...prev.daily, waterGlasses: nextCompleted ? prev.waterGoal : 0 }
+        : prev.daily;
+      return {
+        ...prev,
+        ...reward,
+        daily,
+        habits: prev.habits.map((h) =>
+          h.id === id ? { ...h, completed: nextCompleted, rewarded: h.rewarded || nextCompleted } : h
+        ),
+      };
     });
+
+  // ----- Agua -----
+
+  const addWaterGlass = () =>
+    setState((prev) => {
+      const { waterGlasses, waterRewardedUpTo } = prev.daily;
+      if (waterGlasses >= prev.waterGoal) return prev;
+      const next = waterGlasses + 1;
+      let updated = { ...prev, daily: { ...prev.daily, waterGlasses: next } };
+      if (next > waterRewardedUpTo) {
+        updated = {
+          ...updated,
+          ...grant(updated, WATER_GLASS_COINS, 0),
+          daily: { ...updated.daily, waterRewardedUpTo: next },
+        };
+      }
+      return next >= prev.waterGoal ? completeWaterHabit(updated) : updated;
+    });
+
+  const setWaterGoal = (goal) =>
+    setState((prev) => {
+      const waterGlasses = Math.min(prev.daily.waterGlasses, goal);
+      const updated = { ...prev, waterGoal: goal, daily: { ...prev.daily, waterGlasses } };
+      return waterGlasses >= goal ? completeWaterHabit(updated) : updated;
+    });
+
+  // ----- Día libre (1 por semana, protege la racha) -----
+
+  const activateFreeDay = () => {
+    const weekStart = dateKey(startOfWeek(new Date()));
+    if (state.freeDays.some((key) => key >= weekStart)) return { ok: false };
+    patch({ freeDays: [...state.freeDays, todayKey()] });
+    return { ok: true };
   };
 
-  // Renderizamos el proveedor del contexto de la aplicación, pasando el estado global y las funciones como valor del contexto. Esto permite que los componentes hijos accedan a la información y funciones proporcionadas por el contexto.
+  // ----- Check-in -----
+
+  // Las monedas y XP del check-in se dan solo en el primero del día.
+  const addCheckIn = ({ mood, energy, selectedTags, notes }) => {
+    const key = todayKey();
+    const rewarded = !state.checkIns.some((c) => c.dateKey === key);
+    setState((prev) => ({
+      ...prev,
+      ...(rewarded ? grant(prev, CHECKIN_COINS, CHECKIN_XP) : {}),
+      checkIns: [...prev.checkIns, { date: new Date().toISOString(), dateKey: key, mood, energy, selectedTags, notes }],
+    }));
+    return { rewarded };
+  };
+
+  // ----- Mascota -----
+
+  // Da XP por interactuar, con un tope diario para evitar abusos.
+  const interactWithPet = () => {
+    const rewarded = state.daily.petInteractions < MAX_REWARDED_PET_INTERACTIONS;
+    setState((prev) => {
+      if (prev.daily.petInteractions >= MAX_REWARDED_PET_INTERACTIONS) return prev;
+      return {
+        ...prev,
+        ...grant(prev, 0, PET_INTERACTION_XP),
+        daily: { ...prev.daily, petInteractions: prev.daily.petInteractions + 1 },
+      };
+    });
+    return { rewarded };
+  };
+
+  const claimDailyReward = () => {
+    const active = state.habits.filter((h) => h.selected);
+    const allDone = active.length > 0 && active.every((h) => h.completed);
+    if (state.daily.dailyRewardClaimed || !allDone) return { ok: false };
+    setState((prev) => ({
+      ...prev,
+      ...grant(prev, DAILY_REWARD_COINS, DAILY_REWARD_XP),
+      daily: { ...prev.daily, dailyRewardClaimed: true },
+    }));
+    return { ok: true };
+  };
+
+  // ----- Tienda y closet -----
+
+  const toggleAccessory = (id) =>
+    patch((prev) => ({ equippedAccessories: equipAccessory(prev.equippedAccessories, id) }));
+
+  const toggleDecor = (id) =>
+    patch((prev) => ({
+      equippedDecors: prev.equippedDecors.includes(id)
+        ? prev.equippedDecors.filter((item) => item !== id)
+        : [...prev.equippedDecors, id],
+    }));
+
+  // Compra un artículo y lo equipa automáticamente.
+  const buyItem = (item) => {
+    if (state.purchasedItems.includes(item.id)) return { ok: false, reason: 'owned' };
+    if (state.coins < item.price) return { ok: false, reason: 'funds' };
+    setState((prev) => ({
+      ...prev,
+      coins: prev.coins - item.price,
+      purchasedItems: [...prev.purchasedItems, item.id],
+      equippedAccessories:
+        item.category === CATEGORY_ACCESSORIES
+          ? equipAccessory(prev.equippedAccessories, item.id)
+          : prev.equippedAccessories,
+      equippedDecors:
+        item.category === CATEGORY_ACCESSORIES || prev.equippedDecors.includes(item.id)
+          ? prev.equippedDecors
+          : [...prev.equippedDecors, item.id],
+    }));
+    return { ok: true };
+  };
+
   return (
     <AppContext.Provider
       value={{
-        userName, setUserName,
-        userEmail, setUserEmail,
-        petType, setPetType,
-        petName, setPetName,
-        coins, setCoins,
-        xp, setXp,
-        level, setLevel,
-        dailyRewardClaimed, claimDailyReward,
-        darkMode, setDarkMode,
+        hydrated,
         theme,
-        purchasedItems,
-        equippedAccessories, toggleAccessory,
-        equippedDecors, toggleDecor,
+        // cuenta
+        userName: state.userName,
+        userEmail: state.userEmail,
+        onboardingDone: state.onboardingDone,
+        registerAccount,
+        login,
+        requestRecovery,
+        resetPassword,
+        completeOnboarding,
+        resetAll,
+        exportData,
+        // mascota y progreso
+        petType: state.petType,
+        setPetType,
+        petName: state.petName,
+        setPetName,
+        coins: state.coins,
+        xp: state.xp,
+        level: state.level,
+        interactWithPet,
+        dailyRewardClaimed: state.daily.dailyRewardClaimed,
+        claimDailyReward,
+        // ajustes
+        darkMode: state.darkMode,
+        setDarkMode,
+        settings: state.settings,
+        updateSettings,
+        // tienda
+        purchasedItems: state.purchasedItems,
+        equippedAccessories: state.equippedAccessories,
+        toggleAccessory,
+        equippedDecors: state.equippedDecors,
+        toggleDecor,
         buyItem,
-        waterGlasses, setWaterGlasses,
-        waterGoal, setWaterGoal,
-        addWaterGlass,
-        habits, setHabits,
+        // hábitos
+        habits: state.habits,
         toggleHabitComplete,
+        toggleHabitSelected,
         addCustomHabit,
-        checkIns, setCheckIns,
+        waterGlasses: state.daily.waterGlasses,
+        waterGoal: state.waterGoal,
+        setWaterGoal,
+        addWaterGlass,
+        freeDays: state.freeDays,
+        activateFreeDay,
+        // registros
+        checkIns: state.checkIns,
+        addCheckIn,
+        history: state.history,
+        today: state.daily.date,
       }}
     >
       {children}

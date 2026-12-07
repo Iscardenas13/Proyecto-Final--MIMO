@@ -1,12 +1,16 @@
 import React, { useState, useContext } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Alert } from 'react-native';
+import { Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS } from '../../theme/colors';
-import { MimoAvatar, MimoInput, PrimaryButton } from '../../components/MimoComponents';
+import { AuthHeader, MimoInput, PrimaryButton } from '../../components';
 import { AppContext } from '../../context/AppContext';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { showAlert } from '../../utils/alerts';
+import { isValidEmail, MIN_PASSWORD_LENGTH } from '../../utils/validation';
 
+// Pantalla de registro. Crea la cuenta local del dispositivo y continúa al onboarding.
 export default function RegistroScreen({ navigation }) {
-  const { setUserName, setUserEmail } = useContext(AppContext);
+  const { registerAccount } = useContext(AppContext);
+  const { theme, styles } = useThemedStyles(createStyles);
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [pass, setPass] = useState('');
@@ -14,38 +18,50 @@ export default function RegistroScreen({ navigation }) {
   const [accepted, setAccepted] = useState(false);
 
   const handleRegister = () => {
-    if (!nombre.trim() || !correo.trim() || !pass.trim()) {
-      Alert.alert('Campos incompletos', 'Por favor llena todos los datos para crear tu cuenta.');
+    if (!nombre.trim() || !correo.trim() || !pass) {
+      showAlert('Campos incompletos', 'Por favor llena todos los datos para crear tu cuenta.');
+      return;
+    }
+    if (!isValidEmail(correo)) {
+      showAlert('Correo no válido', 'Escribe un correo con el formato nombre@dominio.com');
+      return;
+    }
+    if (pass.length < MIN_PASSWORD_LENGTH) {
+      showAlert('Contraseña muy corta', `Usa al menos ${MIN_PASSWORD_LENGTH} caracteres.`);
       return;
     }
     if (pass !== confirmPass) {
-      Alert.alert('Error', 'Las contraseñas no coinciden.');
+      showAlert('Error', 'Las contraseñas no coinciden.');
       return;
     }
     if (!accepted) {
-      Alert.alert('Términos', 'Debes aceptar los Términos y Condiciones.');
+      showAlert('Términos', 'Debes aceptar los Términos y Condiciones.');
       return;
     }
-    setUserName(nombre.trim());
-    setUserEmail(correo.trim());
-    navigation.navigate('Bienvenida');
+    const result = registerAccount({ name: nombre.trim(), email: correo.trim(), password: pass });
+    if (!result.ok) {
+      showAlert(
+        'Ya hay una cuenta',
+        'Este dispositivo ya tiene una cuenta. Inicia sesión o bórrala desde Configuración para crear otra.'
+      );
+      return;
+    }
+    navigation.reset({ index: 0, routes: [{ name: 'Bienvenida' }] });
   };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <MimoAvatar size={125} />
-      <Text style={styles.title}>MIMO</Text>
-      <Text style={styles.subtitle}>Bienestar a tu propio ritmo</Text>
+      <AuthHeader avatarSize={125} />
 
-      <MimoInput label="Nombre" placeholder="..." value={nombre} onChangeText={setNombre} />
-      <MimoInput label="Correo electronico" placeholder="correo@ejemplo.com" value={correo} onChangeText={setCorreo} keyboardType="email-address" />
+      <MimoInput label="Nombre" placeholder="Tu nombre" value={nombre} onChangeText={setNombre} />
+      <MimoInput label="Correo electrónico" placeholder="correo@ejemplo.com" value={correo} onChangeText={setCorreo} keyboardType="email-address" />
       <MimoInput label="Contraseña" placeholder="••••••••••••••••" value={pass} onChangeText={setPass} isPassword />
       <MimoInput label="Confirmar contraseña" placeholder="••••••••••••••••" value={confirmPass} onChangeText={setConfirmPass} isPassword />
 
       <TouchableOpacity style={styles.termsRow} onPress={() => setAccepted(!accepted)}>
-        <Ionicons name={accepted ? 'checkbox' : 'square-outline'} size={20} color={COLORS.primary} />
+        <Ionicons name={accepted ? 'checkbox' : 'square-outline'} size={20} color={theme.primary} />
         <Text style={styles.termsText}>
-          Aceptar <Text style={styles.link}>Terminos y Condiciones</Text>
+          Aceptar <Text style={styles.link}>Términos y Condiciones</Text>
         </Text>
       </TouchableOpacity>
 
@@ -54,11 +70,10 @@ export default function RegistroScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flexGrow: 1, backgroundColor: COLORS.background, justifyContent: 'center', padding: 28 },
-  title: { fontSize: 26, fontWeight: 'bold', color: COLORS.primary, textAlign: 'center', marginTop: 10 },
-  subtitle: { fontSize: 12, color: COLORS.secondary, textAlign: 'center', marginBottom: 20 },
-  termsRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 12, marginLeft: 8 },
-  termsText: { color: COLORS.primary, fontSize: 12, marginLeft: 8 },
-  link: { textDecorationLine: 'underline', fontWeight: '600' },
-});
+const createStyles = (theme) =>
+  StyleSheet.create({
+    container: { flexGrow: 1, backgroundColor: theme.background, justifyContent: 'center', padding: 28 },
+    termsRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 12, marginLeft: 8 },
+    termsText: { color: theme.primary, fontSize: 12, marginLeft: 8 },
+    link: { textDecorationLine: 'underline', fontWeight: '600' },
+  });

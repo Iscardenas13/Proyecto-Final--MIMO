@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { ActivityIndicator, View } from 'react-native';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,18 +29,14 @@ import TiendaScreen from '../screens/space/TiendaScreen';
 import EstadisticasScreen from '../screens/extra/EstadisticasScreen';
 import ConfiguracionScreen from '../screens/extra/ConfiguracionScreen';
 
-//exportamos el componente AppNavigator, que define la navegación de la aplicación utilizando un Stack Navigator y un Bottom Tab Navigator. Incluye pantallas de autenticación, onboarding, pantalla principal, check-in, espacio de la mascota y configuraciones.
-
-// El Stack Navigator contiene las pantallas de inicio, registro, recuperación de contraseña, bienvenida, selección de hábitos y la pantalla principal con pestañas. El Bottom Tab Navigator permite navegar entre las secciones principales de la aplicación: Inicio, Hábitos, Estadísticas y Configuración.
+// Navegación de la app: un Stack con las pantallas de acceso, onboarding y flujos secundarios,
+// y un Bottom Tab con las 4 secciones principales (Inicio, Hábitos, Estadísticas y Configuración).
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
-// Componente MainTabs que define las pestañas principales de la aplicación, incluyendo Inicio, Hábitos, Estadísticas y Configuración. Cada pestaña tiene un icono y un título correspondiente.
-
+// Pestañas principales, con el color del tema actual.
 function MainTabs() {
   const { theme } = useContext(AppContext);
-
-// Renderizamos el Bottom Tab Navigator con las pestañas principales de la aplicación, aplicando estilos y colores según el tema actual.
 
   return (
     <Tab.Navigator
@@ -67,11 +64,27 @@ function MainTabs() {
   );
 }
 
-// Componente AppNavigator que define la navegación principal de la aplicación utilizando un Stack Navigator. Incluye pantallas de autenticación, onboarding, pantalla principal con pestañas, check-in, espacio de la mascota y configuraciones.
-
 export default function AppNavigator() {
+  const { hydrated, theme, darkMode } = useContext(AppContext);
+
+  // Mientras se carga lo guardado en el dispositivo se muestra un indicador.
+  if (!hydrated) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.background }}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
+
+  // El fondo de la navegación sigue al tema para evitar destellos blancos en modo oscuro.
+  const base = darkMode ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...base,
+    colors: { ...base.colors, background: theme.background, card: theme.tabBar, primary: theme.primary, text: theme.textDark, border: theme.border },
+  };
+
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Inicio" component={InicioScreen} />
         <Stack.Screen name="Registro" component={RegistroScreen} />

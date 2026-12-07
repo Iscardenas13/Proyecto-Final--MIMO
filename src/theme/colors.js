@@ -1,3 +1,5 @@
+// Paletas de la aplicación. Todas las pantallas leen `theme` desde AppContext,
+// de modo que el modo oscuro se aplique en toda la app.
 export const LIGHT_COLORS = {
   background: '#F1EDF5',
   card: '#FFFFFF',
@@ -10,6 +12,12 @@ export const LIGHT_COLORS = {
   textDark: '#6A4C8C',
   white: '#FFFFFF',
   success: '#2ECC71',
+  onPrimary: '#FFFFFF',
+  selectedBg: '#E5D8F2',
+  softBg: '#EFE9F5',
+  track: '#DCD3E8',
+  chipActive: '#B59AD1',
+  info: '#2B8AE2',
 };
 
 export const DARK_COLORS = {
@@ -24,6 +32,10 @@ export const DARK_COLORS = {
   textDark: '#EAE2F3',
   white: '#FFFFFF',
   success: '#2ECC71',
+  onPrimary: '#181420',
+  selectedBg: '#3B2F52',
+  softBg: '#2E2640',
+  track: '#382E4C',
+  chipActive: '#6E54A0',
+  info: '#5BA8F0',
 };
-
-export const COLORS = LIGHT_COLORS;
