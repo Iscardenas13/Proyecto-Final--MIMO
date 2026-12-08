@@ -83,7 +83,7 @@ Para crear otra cuenta en el mismo dispositivo, primero usa **Configuración →
     └── theme/colors.js         # Paletas clara y oscura
 ```
 
-## Pantallas (16)
+## Pantallas (20)
 
 Inicio de sesión · Registro · Recuperar contraseña (3 pasos) · Bienvenida · Selección de hábitos · Inicio · Mis hábitos · Tomar agua · Check-in · Respiración guiada · Espacio de la mascota · Personalizar · Tienda · Estadísticas · Configuración
 
